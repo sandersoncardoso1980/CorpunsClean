@@ -120,7 +120,7 @@ header .logo small{border-left:1px solid var(--line);padding-left:14px;margin-to
   .chapter{padding-left:clamp(28px,5vw,56px);padding-right:clamp(28px,5vw,56px)}
 }
 
-.hero{height:150vh;position:relative}
+.hero{height:132vh;height:132svh;position:relative}
 .hero-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .hero-media{position:absolute;inset:0;will-change:transform}
 .hero-media img{width:100%;height:100%;object-fit:cover;object-position:62% 42%}
@@ -174,6 +174,23 @@ h2 em{font-style:normal;color:var(--gold-deep)}
 @media (prefers-color-scheme:dark){
   .pyramid{background-image:conic-gradient(from 45deg at 50% 50%, rgba(201,168,118,.13) 0deg 90deg, rgba(201,168,118,.03) 90deg 180deg, rgba(201,168,118,.10) 180deg 270deg, rgba(201,168,118,.01) 270deg 360deg)}
 }
+
+/* Seda em transparência: sobrepõe o fim do hero e o topo das avaliações,
+   absorvendo os espaçamentos em vez de ficar abaixo deles (sem faixa vazia) */
+.silk{
+  position:relative;z-index:2;height:clamp(200px,36svh,400px);overflow:hidden;pointer-events:none;
+  margin-top:clamp(-150px,-16svh,-90px);margin-bottom:-40px;
+}
+.silk video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:.55;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);
+}
+@media (prefers-color-scheme:dark){
+  .silk video{opacity:.34;mix-blend-mode:normal}
+}
+#avaliacoes{padding-top:clamp(48px,8vh,84px)}
 
 .proof-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,80px);align-items:center}
 .big-score{display:flex;align-items:flex-end;gap:22px;margin-top:8px}
@@ -323,6 +340,9 @@ footer{border-top:1px solid var(--line);padding:44px clamp(20px,6vw,72px) calc(4
   .chapter{
     padding:72px max(24px,env(safe-area-inset-right,0px)) 72px max(24px,env(safe-area-inset-left,0px));
   }
+  #avaliacoes{padding-top:40px}
+  /* Seda sobe sobre o padding inferior do hero e desce sobre o topo das avaliações */
+  .silk{height:clamp(190px,32svh,300px);margin-top:-54px;margin-bottom:-32px}
   h2{font-size:clamp(36px,6.4vw,50px)}
   .lead{font-size:18px;margin-top:16px}
   .eyebrow{font-size:12px;letter-spacing:.26em;gap:12px;margin-bottom:14px}
@@ -413,6 +433,7 @@ footer{border-top:1px solid var(--line);padding:44px clamp(20px,6vw,72px) calc(4
   .hero{padding-top:calc(69px + env(safe-area-inset-top,0px))}
   .hero-media{height:min(52svh,470px);min-height:340px}
   .hero-copy{padding:32px max(20px,env(safe-area-inset-right,0px)) 48px max(20px,env(safe-area-inset-left,0px))}
+  .silk{margin-top:-48px}
   .hero h1{font-size:clamp(37px,10.8vw,46px);line-height:1.08}
   .hero-sub{font-size:17px}
   .chapter{padding:60px max(20px,env(safe-area-inset-right,0px)) 60px max(20px,env(safe-area-inset-left,0px))}
@@ -528,6 +549,10 @@ footer{border-top:1px solid var(--line);padding:44px clamp(20px,6vw,72px) calc(4
       </div>
     </div>
   </section>
+
+  <div class="silk" aria-hidden="true">
+    <video id="silkVideo" src="assets/seda.mp4" poster="assets/seda-poster.jpg" muted loop playsinline preload="metadata" disablepictureinpicture></video>
+  </div>
 
   <section class="chapter pyramid" id="avaliacoes">
     <div class="wrap">
@@ -811,6 +836,26 @@ footer{border-top:1px solid var(--line);padding:44px clamp(20px,6vw,72px) calc(4
   }
   window.addEventListener("resize", unhideVisible);
   setTimeout(unhideVisible, 1200);
+
+  var silk = document.getElementById("silkVideo");
+  if (silk && !reduced){
+    if ("IntersectionObserver" in window){
+      var silkIO = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){
+            var p = silk.play();
+            if (p && p.catch) p.catch(function(){});
+          } else {
+            silk.pause();
+          }
+        });
+      }, {threshold:.08});
+      silkIO.observe(silk);
+    } else {
+      var p2 = silk.play();
+      if (p2 && p2.catch) p2.catch(function(){});
+    }
+  }
 
   if (reduced) return;
 
